@@ -505,6 +505,12 @@ void kernel_main(unsigned int multiboot_magic,
     serial_write("Multiboot basic memory information is unavailable.\n");
   }
 
+  if ((multiboot_info->flags & MULTIBOOT_INFO_MEMORY_MAP) != 0u) {
+    serial_write("Multiboot memory map is available.\n");
+  } else {
+    serial_write("Multiboot memory map is unavailable.\n");
+  }
+
   idt_initialize();
   pic_initialize();
 

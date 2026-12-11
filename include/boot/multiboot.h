@@ -8,6 +8,8 @@
 
 /* flags bit 0: mem_lower and mem_upper contain valid values */
 #define MULTIBOOT_INFO_MEMORY 0x00000001u
+/* flags bit 6: mmap_addr and mmap_length are valid. */
+#define MULTIBOOT_INFO_MEMORY_MAP (1u << 6)
 
 /*
  * Initial portion of the Multiboot information structure.
