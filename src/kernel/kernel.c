@@ -654,6 +654,24 @@ void kernel_main(unsigned int multiboot_magic,
       case KEY_ALT_GR:
         serial_write("Keyboard: altgr");
         break;
+      case KEY_KP_MULTIPLY:
+        serial_write("Keyboard: keypad multiply");
+        break;
+      case KEY_KP_SUBTRACT:
+        serial_write("Keyboard: keypad subtract");
+        break;
+      case KEY_KP_ADD:
+        serial_write("Keyboard: keypad add");
+        break;
+      case KEY_KP_DECIMAL:
+        serial_write("Keyboard: keypad decimal");
+        break;
+      case KEY_KP_DIVIDE:
+        serial_write("Keyboard: keypad divide");
+        break;
+      case KEY_KP_ENTER:
+        serial_write("Keyboard: keypad enter");
+        break;
       default:
         if (event.key >= KEY_A && event.key <= KEY_Z) {
           char name[] = {(char)('A' + (event.key - KEY_A)), '\0'};
