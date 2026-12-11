@@ -101,7 +101,7 @@ struct key_event {
 /*
  * Write a 32-bit unsigned integer in decimal form to both diagnostic outputs.
  */
-static void write_uint32_decimal(uint32_t value) {
+static void write_uint32_decimal(uint32_t value, bool show_on_vga) {
   char digits[11];
   unsigned int length = 0u;
 
@@ -129,7 +129,9 @@ static void write_uint32_decimal(uint32_t value) {
 
   digits[length] = '\0';
 
-  terminal_write(digits);
+  if (show_on_vga) {
+    terminal_write(digits);
+  }
   serial_write(digits);
 }
 
@@ -484,22 +486,22 @@ void kernel_main(unsigned int multiboot_magic,
       (const struct multiboot_info_prefix *)(uintptr_t)multiboot_info_address;
 
   if ((multiboot_info->flags & MULTIBOOT_INFO_MEMORY) != 0u) {
-    terminal_write("Multiboot basic memory information is available.\n");
+    // terminal_write("Multiboot basic memory information is available.\n");
     serial_write("Multiboot basic memory information is available.\n");
 
-    terminal_write("Lower memory: ");
+    // terminal_write("Lower memory: ");
     serial_write("Lower memory: ");
-    write_uint32_decimal(multiboot_info->mem_lower);
-    terminal_write(" KiB\n");
+    write_uint32_decimal(multiboot_info->mem_lower, false);
+    // terminal_write(" KiB\n");
     serial_write(" KiB\n");
 
-    terminal_write("Upper memory: ");
+    // terminal_write("Upper memory: ");
     serial_write("Upper memory: ");
-    write_uint32_decimal(multiboot_info->mem_upper);
-    terminal_write(" KiB\n");
+    write_uint32_decimal(multiboot_info->mem_upper, false);
+    // terminal_write(" KiB\n");
     serial_write(" KiB\n");
   } else {
-    terminal_write("Multiboot basic memory information is unavailable.\n");
+    // terminal_write("Multiboot basic memory information is unavailable.\n");
     serial_write("Multiboot basic memory information is unavailable.\n");
   }
 
@@ -517,7 +519,7 @@ void kernel_main(unsigned int multiboot_magic,
   __asm__ volatile("sti" ::: "memory");
   serial_write("PIT: received at least two IRQ0 ticks\n");
 
-  terminal_write("Hello from construction-os!\n");
+  terminal_write_boot_title();
   terminal_write("The kernel is running in 32-bit protected mode.\n");
   terminal_write("Multiboot information received successfully.\n");
 
@@ -704,7 +706,7 @@ void kernel_main(unsigned int multiboot_magic,
       const char *message = "Keyboard bytes dropped: ";
       terminal_write(message);
       serial_write(message);
-      write_uint32_decimal(drops);
+      write_uint32_decimal(drops, true);
       terminal_write("\n");
       serial_write("\n");
       reported_drops = drops;

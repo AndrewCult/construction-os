@@ -14,4 +14,7 @@ void terminal_putchar(char character);
  */
 void terminal_write(const char *text);
 
+/* Writes text in the accent color, then restores the previous color. */
+void terminal_write_boot_title(void);
+
 #endif

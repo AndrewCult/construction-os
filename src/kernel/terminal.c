@@ -1,4 +1,5 @@
 #include "kernel/terminal.h"
+#include "arch/i386/io.h"
 
 /* Standard VGA text-mode geometry. */
 #define VGA_WIDTH 80u
@@ -13,8 +14,8 @@
  */
 enum vga_color {
   VGA_COLOR_BLACK = 0,
-  VGA_COLOR_BLUE = 1,
-  VGA_COLOR_GREEN = 2,
+  VGA_COLOR_BANNER_BG = 1,
+  VGA_COLOR_ORANGE = 2,
   VGA_COLOR_CYAN = 3,
   VGA_COLOR_RED = 4,
   VGA_COLOR_MAGENTA = 5,
@@ -103,7 +104,17 @@ void terminal_putchar(char character) {
   }
 }
 
+static void vga_set_palette(unsigned char index, unsigned char red,
+                            unsigned char green, unsigned char blue) {
+  outb(0x3C8u, index);
+  outb(0x3C9u, red);
+  outb(0x3C9u, green);
+  outb(0x3C9u, blue);
+}
+
 void terminal_initialize(void) {
+  vga_set_palette(VGA_COLOR_BANNER_BG, 5u, 13u, 15u);
+  vga_set_palette(VGA_COLOR_ORANGE, 63u, 28u, 5u);
   terminal_row = 0u;
   terminal_column = 0u;
   terminal_color = vga_make_color(VGA_COLOR_LIGHT_GREY, VGA_COLOR_BLACK);
@@ -122,4 +133,43 @@ void terminal_write(const char *text) {
   for (unsigned int index = 0u; text[index] != '\0'; ++index) {
     terminal_putchar(text[index]);
   }
+}
+
+void terminal_write_boot_title(void) {
+  const char name[] = "CULT";
+  const char suffix[] = "_OS";
+  const unsigned int padding = 3u;
+  const unsigned int width =
+      (sizeof(name) - 1u) + (sizeof(suffix) - 1u) + 2u * padding;
+  const unsigned int left = (VGA_WIDTH - width) / 2u;
+
+  const unsigned char previous_color = terminal_color;
+  const unsigned char orange =
+      vga_make_color(VGA_COLOR_ORANGE, VGA_COLOR_BANNER_BG);
+  const unsigned char white =
+      vga_make_color(VGA_COLOR_WHITE, VGA_COLOR_BANNER_BG);
+
+  terminal_putchar('\n');
+
+  for (unsigned int row = 0u; row < 3u; ++row) {
+    terminal_column = left;
+    terminal_color = white;
+
+    for (unsigned int column = 0u; column < width; ++column) {
+      terminal_putchar(' ');
+    }
+
+    if (row == 1u) {
+      terminal_column = left + padding;
+      terminal_color = orange;
+      terminal_write(name);
+      terminal_color = white;
+      terminal_write(suffix);
+    }
+
+    terminal_putchar('\n');
+  }
+
+  terminal_color = previous_color;
+  terminal_putchar('\n');
 }
